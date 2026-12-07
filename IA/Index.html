@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IB Workload Manager</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Fixed sidebar navigation -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark">IB</span>
+      <span class="brand-name">Workload Manager</span>
+    </div>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#dashboard" data-page="dashboard">Dashboard</a>
+      <a href="#tasks" data-page="tasks">My Tasks</a>
+      <a href="#planner" data-page="planner">Study Planner</a>
+      <a href="#deadlines" data-page="deadlines">Upcoming Deadlines <span class="nav-badge" id="deadline-badge" hidden></span></a>
+      <a href="#settings" data-page="settings">Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <strong>The International School of Azerbaijan</strong>
+      <span>IB Diploma Programme</span>
+      <small>Designed for IB students at TISA</small>
+    </div>
+  </aside>
+
+  <!-- Mobile top bar -->
+  <header class="topbar">
+    <button class="icon-button" id="menu-toggle" aria-label="Open navigation">Menu</button>
+    <span class="brand-name">IB Workload Manager</span>
+  </header>
+
+  <main class="content">
+
+    <!-- DASHBOARD -->
+    <section class="page" id="page-dashboard">
+      <div class="page-head">
+        <div>
+          <h1 id="greeting"></h1>
+          <p class="muted" id="today-date"></p>
+        </div>
+        <button class="button primary" data-action="new-task">Add task</button>
+      </div>
+      <div id="dashboard-warning"></div>
+      <p class="overview" id="workload-overview"></p>
+      <div class="stat-strip" id="stat-strip"></div>
+      <div class="dashboard-grid">
+        <div class="panel">
+          <div class="panel-head"><h2>Priority tasks</h2><a href="#tasks">View all tasks</a></div>
+          <div id="priority-list"></div>
+        </div>
+        <div class="dashboard-side">
+          <div class="panel">
+            <div class="panel-head"><h2>Upcoming assessments</h2></div>
+            <div id="assessment-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Study time this week</h2><a href="#planner">Open planner</a></div>
+            <div id="week-overview"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MY TASKS -->
+    <section class="page" id="page-tasks" hidden>
+      <div class="page-head">
+        <div><h1>My tasks</h1><p class="muted">Priority is calculated from deadline, importance and workload.</p></div>
+        <button class="button primary" data-action="new-task">Add task</button>
+      </div>
+      <div class="filters">
+        <label>Subject <select id="filter-subject"></select></label>
+        <label>Status
+          <select id="filter-status">
+            <option value="all">All statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Overdue">Overdue</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </label>
+        <label>Sort by
+          <select id="sort-tasks">
+            <option value="priority">Priority (highest first)</option>
+            <option value="deadline">Deadline (earliest first)</option>
+          </select>
+        </label>
+      </div>
+      <div class="panel" id="task-list"></div>
+    </section>
+
+    <!-- STUDY PLANNER -->
+    <section class="page" id="page-planner" hidden>
+      <div class="page-head">
+        <div><h1>Study planner</h1><p class="muted">Sessions are placed into your free time for the next 7 days, highest priority first.</p></div>
+        <button class="button primary" id="regenerate-plan">Regenerate plan</button>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Weekly availability</h2><button class="button" id="add-availability">Add period</button></div>
+        <div id="availability-editor"></div>
+      </div>
+      <div id="plan-warnings"></div>
+      <div class="timetable" id="timetable"></div>
+    </section>
+
+    <!-- UPCOMING DEADLINES -->
+    <section class="page" id="page-deadlines" hidden>
+      <div class="page-head">
+        <div><h1>Upcoming deadlines</h1><p class="muted">Unfinished homework, assignments, tests and assessments by date.</p></div>
+      </div>
+      <div id="deadline-warning"></div>
+      <div class="panel" id="deadline-list"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings" hidden>
+      <div class="page-head"><div><h1>Settings</h1><p class="muted">Changes are saved automatically in this browser.</p></div></div>
+      <div class="panel settings">
+        <div class="setting-row">
+          <label for="setting-name">Student name</label>
+          <input type="text" id="setting-name" maxlength="40">
+        </div>
+        <div class="setting-row">
+          <label for="setting-session">Preferred study session length</label>
+          <select id="setting-session">
+            <option value="30">30 minutes</option>
+            <option value="45">45 minutes</option>
+            <option value="60">60 minutes</option>
+            <option value="90">90 minutes</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="setting-warning-days">Warn me when a deadline is within</label>
+          <select id="setting-warning-days">
+            <option value="1">1 day</option>
+            <option value="2">2 days</option>
+            <option value="3">3 days</option>
+            <option value="5">5 days</option>
+            <option value="7">7 days</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="setting-warnings-on">Show deadline warnings</label>
+          <input type="checkbox" id="setting-warnings-on">
+        </div>
+        <div class="setting-row">
+          <div><strong>Study availability</strong><p class="muted">Edit your free periods on the Study Planner page.</p></div>
+          <button class="button" id="reset-availability">Reset availability</button>
+        </div>
+        <div class="setting-row">
+          <div><strong>Saved data</strong><p class="muted">Tasks, settings and availability are stored in this browser only.</p></div>
+          <div class="button-group">
+            <button class="button" id="restore-samples">Restore sample tasks</button>
+            <button class="button danger" id="clear-data">Clear task data</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / edit task dialog -->
+  <dialog id="task-dialog">
+    <form id="task-form" method="dialog">
+      <h2 id="dialog-title">Add task</h2>
+      <input type="hidden" id="task-id">
+      <label>Title <input type="text" id="task-title" required maxlength="80"></label>
+      <div class="form-row">
+        <label>Subject <select id="task-subject"></select></label>
+        <label>Type <select id="task-type"></select></label>
+      </div>
+      <label>Description <textarea id="task-description" rows="2" maxlength="200"></textarea></label>
+      <div class="form-row">
+        <label>Deadline <input type="datetime-local" id="task-deadline" required></label>
+        <label>Importance
+          <select id="task-importance">
+            <option value="1">1 - Very low</option>
+            <option value="2">2 - Low</option>
+            <option value="3" selected>3 - Medium</option>
+            <option value="4">4 - High</option>
+            <option value="5">5 - Critical</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label>Estimated time <input type="number" id="task-duration" min="5" step="5" value="60" required></label>
+        <label>Unit
+          <select id="task-duration-unit"><option value="minutes">minutes</option><option value="hours">hours</option></select>
+        </label>
+      </div>
+      <p class="preview" id="priority-preview"></p>
+      <div class="dialog-actions">
+        <button type="button" class="button" id="cancel-task">Cancel</button>
+        <button type="submit" class="button primary">Save task</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
